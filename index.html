@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="مجموعهٔ نمودارهای تعاملی تجارت خارجی ایران بر پایهٔ داده‌های گمرک">
+  <title>کاوش تجارت خارجی ایران | IRICA</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Tahoma, "Segoe UI", sans-serif;
+      color: #17243b;
+      background: #f3f6fb;
+      font-synthesis: none;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; }
+    .page { width: min(1440px, 100% - 40px); margin: 0 auto; padding: 48px 0 64px; }
+    header { margin-bottom: 30px; }
+    .eyebrow { color: #3468bd; font-size: 13px; font-weight: 700; letter-spacing: .04em; }
+    h1 { margin: 10px 0 12px; font-size: clamp(26px, 4vw, 38px); line-height: 1.5; }
+    .intro { max-width: 780px; margin: 0; color: #5e6d83; font-size: 16px; line-height: 2; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+    .tile { overflow: hidden; border: 1px solid #dfe6f0; border-radius: 16px; background: #fff; box-shadow: 0 8px 26px rgb(34 55 88 / 6%); }
+    .preview { position: relative; height: 330px; background: #fff; border-bottom: 1px solid #e8edf4; }
+    iframe { display: block; width: 100%; height: 100%; border: 0; background: #fff; }
+    .tile-footer { display: flex; min-height: 94px; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 20px; }
+    h2 { margin: 0; font-size: 17px; line-height: 1.8; }
+    .open { flex: 0 0 auto; border: 1px solid #c8d7ed; border-radius: 8px; padding: 9px 13px; color: #214f98; background: #f7faff; font: inherit; font-size: 13px; text-decoration: none; }
+    .open:hover { background: #eaf2ff; }
+    .note { margin-top: 26px; border-right: 3px solid #8eacd8; padding: 10px 14px; color: #65748a; font-size: 13px; line-height: 1.9; }
+    footer { margin-top: 34px; color: #8793a4; font-size: 12px; }
+    @media (max-width: 850px) {
+      .page { width: min(100% - 28px, 650px); padding-top: 30px; }
+      .grid { grid-template-columns: 1fr; gap: 16px; }
+      .preview { height: min(72vw, 360px); min-height: 245px; }
+    }
+    @media (max-width: 440px) {
+      .tile-footer { align-items: flex-start; flex-direction: column; }
+      .preview { min-height: 220px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <div class="eyebrow">EXPLORE IRICA DATA</div>
+      <h1>کاوش تجارت خارجی ایران</h1>
+      <p class="intro">مجموعه‌ای از نمودارهای تعاملی برای بررسی ساختار کالاها، صنایع و کشورهای طرف تجارت ایران. برای دیدن کنترل‌ها و جزئیات هر نمودار، گزینهٔ «نمایش کامل» را انتخاب کنید.</p>
+    </header>
+
+    <section class="grid" aria-label="نمودارهای تعاملی">
+      <article class="tile">
+        <div class="preview"><iframe src="charts/irica_hs_trade_year_player.html" loading="lazy" title="پیش‌نمایش نمودار پخش سالانهٔ فصل‌های HS"></iframe></div>
+        <div class="tile-footer"><h2>پخش سالانهٔ ساختار تجارت بر اساس فصل HS</h2><a class="open" href="charts/irica_hs_trade_year_player.html" target="_blank" rel="noopener">نمایش کامل</a></div>
+      </article>
+
+      <article class="tile">
+        <div class="preview"><iframe src="charts/irica_industries_3d.html" loading="lazy" title="پیش‌نمایش نمودار سه‌بعدی صنایع"></iframe></div>
+        <div class="tile-footer"><h2>ساختار سه‌بعدی تجارت بر اساس صنعت</h2><a class="open" href="charts/irica_industries_3d.html" target="_blank" rel="noopener">نمایش کامل</a></div>
+      </article>
+
+      <article class="tile">
+        <div class="preview"><iframe src="charts/irica_hs_sections_3d.html" loading="lazy" title="پیش‌نمایش نمودار سه‌بعدی قسمت‌های HS"></iframe></div>
+        <div class="tile-footer"><h2>ساختار سه‌بعدی تجارت بر اساس قسمت‌های HS</h2><a class="open" href="charts/irica_hs_sections_3d.html" target="_blank" rel="noopener">نمایش کامل</a></div>
+      </article>
+
+      <article class="tile">
+        <div class="preview"><iframe src="viewer.html?chart=tvd&amp;embed=1" loading="lazy" title="پیش‌نمایش نمودار تغییر ترکیب کشورهای شریک"></iframe></div>
+        <div class="tile-footer"><h2>تغییر ترکیب کشورهای طرف تجارت (TVD)</h2><a class="open" href="viewer.html?chart=tvd" target="_blank" rel="noopener">نمایش کامل</a></div>
+      </article>
+    </section>
+
+    <p class="note">داده‌های نمودارها در فایل‌های همین سایت قرار دارند؛ این صفحه هنگام بازشدن به اتصال PostgreSQL نیاز ندارد. نمودار TVD فشرده نگهداری می‌شود و هنگام بازشدن در مرورگر از حالت فشرده خارج می‌شود.</p>
+    <footer>Explore IRICA Data · نسخهٔ اکتشافی</footer>
+  </main>
+</body>
+</html>

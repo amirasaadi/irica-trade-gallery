@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>نمودار TVD | Explore IRICA</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; font-family: Tahoma, "Segoe UI", sans-serif; color: #17243b; background: #f3f6fb; }
+    body { display: flex; flex-direction: column; }
+    header { flex: 0 0 auto; padding: 14px 20px; border-bottom: 1px solid #dfe6f0; background: white; }
+    h1 { margin: 0; font-size: 16px; }
+    #status { margin-top: 6px; color: #64748b; font-size: 13px; }
+    iframe { flex: 1 1 auto; width: 100%; min-height: 0; border: 0; background: white; }
+    body.embed header { display: none; }
+    #error { display: none; padding: 20px; color: #a33232; line-height: 1.9; }
+  </style>
+</head>
+<body>
+  <header><h1>تغییر ترکیب کشورهای طرف تجارت (TVD)</h1><div id="status">در حال بارگیری نمودار فشرده…</div></header>
+  <div id="error" role="alert"></div>
+  <iframe id="chart" title="نمودار تعاملی TVD"></iframe>
+  <script>
+    (async () => {
+      const params = new URLSearchParams(location.search);
+      if (params.get('chart') !== 'tvd') {
+        document.getElementById('error').textContent = 'شناسهٔ نمودار معتبر نیست.';
+        document.getElementById('error').style.display = 'block';
+        document.getElementById('chart').style.display = 'none';
+        return;
+      }
+      if (params.has('embed')) document.body.classList.add('embed');
+      const status = document.getElementById('status');
+      try {
+        if (!('DecompressionStream' in window)) throw new Error('مرورگر از بازکردن فایل فشرده پشتیبانی نمی‌کند.');
+        const response = await fetch('charts/tvd_echarts_real.html.gz');
+        if (!response.ok) throw new Error('دریافت فایل نمودار ناموفق بود.');
+        const html = await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).text();
+        const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+        document.getElementById('chart').src = url;
+        if (status) status.textContent = 'نمودار آماده است.';
+      } catch (error) {
+        document.getElementById('chart').style.display = 'none';
+        const box = document.getElementById('error');
+        box.textContent = error.message || 'بارگیری نمودار با خطا روبه‌رو شد.';
+        box.style.display = 'block';
+        if (status) status.textContent = 'بارگیری انجام نشد.';
+      }
+    })();
+  </script>
+</body>
+</html>
