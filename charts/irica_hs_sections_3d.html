@@ -154,7 +154,9 @@ function draw() {
     if(negative.length) displayError(`${negative.length} مقدار سالانه-قسمت منفی ثبت شده است. برای نمایش ارتفاع مثبت ستون‌ها این خانه‌ها روی صفر قرار می‌گیرند؛ مقدار واقعی منفی در Hover و CSV محفوظ است.`);
     const selectedKeys = state.keys.map(x=>x.label);
     const stackNames=Array.from({length:topCount},(_,i)=>`کد برتر ${(i+1).toLocaleString('fa-IR')}`).concat('سایر');
-    const series=stackNames.map((name,segmentIndex)=>{
+    const seriesOrder=[topCount,...Array.from({length:topCount},(_,i)=>i)];
+    const series=seriesOrder.map(segmentIndex=>{
+        const name=stackNames[segmentIndex];
         const seriesColor=segmentIndex===topCount?'#aab6c6':segmentColors[segmentIndex%segmentColors.length];
         return {
         name,type:'bar3D',coordinateSystem:'cartesian3D',stack:'hs-section-trade',
