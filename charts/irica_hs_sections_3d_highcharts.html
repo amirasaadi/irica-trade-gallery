@@ -75,7 +75,7 @@ let chart=null;
 function makeGroups(){
     const modes=directionEl.value==='both'?['import','export']:[directionEl.value];
     const groups=[];
-    for(const year of YEARS) for(const type of modes) groups.push({year,type,id:String(year)+'-'+type,label:String(year)+' · '+tradeLabel[type]});
+    for(const year of YEARS) for(const type of modes) groups.push({year,type,id:String(year)+'-'+type,stack:groups.length+1,label:String(year)+' · '+tradeLabel[type]});
     return groups;
 }
 function partRows(group,section,topCount){
@@ -103,7 +103,7 @@ function buildSeries(groups,topCount){
         const palette=[{key:0,name:'سایر',color:'#aab6c6'},...ranks.map(rank=>({key:rank,name:'کد برتر '+rank.toLocaleString('fa-IR'),color:COLORS[(rank-1)%COLORS.length]}))];
         for(const part of palette){
             series.push({
-                type:'column',name:group.label+' · '+part.name,stack:group.id,grouping:false,
+                type:'column',name:group.label+' · '+part.name,stack:group.stack,grouping:false,
                 color:part.color,showInLegend:false,
                 data:SECTIONS.map(section=>partRows(group,section,topCount)[part.key]),
                 tooltip:{},
