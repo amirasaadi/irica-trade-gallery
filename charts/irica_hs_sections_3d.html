@@ -55,11 +55,6 @@ button:hover {background:#f1f6fd}
 <option value="import">فقط واردات</option>
 <option value="export">فقط صادرات</option>
 </select></label>
-<label class="control">مقایسه زمانی
-<select id="period">
-<option value="matched">ماه‌های مشترک؛ مقایسه منصفانه</option>
-<option value="available">تمام ماه‌های موجود هر سال</option>
-</select></label>
 <label class="check"><input type="checkbox" id="national"> نمایش ردیف‌های ویژه ملی (۹۸–۹۹)</label>
 <button type="button" id="reset">بازنشانی زاویه دید</button>
 <button type="button" id="csv">خروجی CSV</button>
@@ -74,7 +69,7 @@ button:hover {background:#f1f6fd}
 <div id="error"></div><div id="chart" role="img" aria-label="نمودار تعاملی سه‌بعدی ارزش صادرات و واردات بر اساس قسمت HS و سال"></div>
 </section>
 <section class="legend"><h2>راهنمای قسمت‌های تعرفه (محور X)</h2><div class="leggrid" id="legendGrid"></div></section>
-<p class="footer"><strong>روش محاسبه:</strong> جمع مقادیر ماهانه <code>SUM(dollar_value)</code> از <code>final_irica.public.trade_clean</code>، بدون حذف اصلاحات منفی. در حالت «ماه‌های مشترک»، همه سال‌ها به ماه‌های ۱ تا <span id="commonMonth">۱۰</span> محدود می‌شوند. سال ۱۴۰۴ ممکن است کامل نباشد؛ حالت «تمام ماه‌های موجود» برای مقایسه مستقیم سالانه قابل اتکا نیست. ردیف‌های ۹۸–۹۹ خارج از ۲۱ قسمت استاندارد HS هستند و به‌صورت اختیاری نمایش داده می‌شوند. ارتفاع ستون‌ها مقیاس <strong>خطی</strong> دارد.</p>
+<p class="footer">مقادیر به‌صورت سالانه جمع شده‌اند؛ مقدار سال ۱۴۰۴ جمع ۱۰ ماه گزارش‌شده است.</p>
 <p class="footer" id="coverage"></p>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js"></script>
@@ -85,7 +80,6 @@ const DB = {"years":[1400,1401,1402,1403,1404],"sections":[{"number":1,"roman":"
 const chartEl = document.getElementById('chart');
 const errorEl = document.getElementById('error');
 const dirEl = document.getElementById('direction');
-const periodEl = document.getElementById('period');
 const nationalEl = document.getElementById('national');
 const allSections = DB.sections;
 const kindFor = {import:'واردات', export:'صادرات'};
@@ -103,7 +97,7 @@ function tint(direction, value, maximum) {
 function displayError(msg) {errorEl.style.display='block';errorEl.textContent=msg;}
 const byMonth = DB.records;
 function getState() {
-    const monthEnd = periodEl.value==='matched' ? DB.common_months : 12;
+    const monthEnd = 12;
     const includeNational = nationalEl.checked;
     const sections = allSections.filter(s=>includeNational || !s.national);
     const modes = dirEl.value==='both' ? ['import','export'] : [dirEl.value];
@@ -225,7 +219,6 @@ function downloadCsv() {
     document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2500);
 }
 function init() {
-    document.getElementById('commonMonth').textContent=String(DB.common_months);
     document.getElementById('dataBadge').textContent=DB.demo?'داده آزمایشی ساختگی — اتصال دیتابیس انجام نشده':'منبع: final_irica.public.trade_clean';
     const legend=document.getElementById('legendGrid');
     for(const s of allSections){
@@ -251,7 +244,7 @@ function init() {
     }
     try {chart=echarts.init(chartEl,null,{renderer:'canvas'});draw();}
     catch(e) {displayError('خطا در راه‌اندازی نمودار سه‌بعدی: '+String(e));return;}
-    for(const id of ['direction','period','national']){
+    for(const id of ['direction','national']){
         document.getElementById(id).addEventListener('change',draw);
     }
     document.getElementById('reset').addEventListener('click',draw);
