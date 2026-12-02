@@ -23,6 +23,9 @@ button:hover {background:#f1f6fd}
 .paneltop b {font-size:15px}
 .paneltop span,.note {color:#6d7d94;font-size:12px;line-height:1.8}
 .legend {display:flex;gap:10px 16px;flex-wrap:wrap;margin:12px 0 0;color:#52627a;font-size:12px}
+.depth-key {display:flex;gap:7px 12px;flex-wrap:wrap;align-items:center;margin-top:8px;color:#465a73;font-size:11px;line-height:1.8}
+.depth-key strong {color:#273b55}
+.depth-item {white-space:nowrap;background:#f4f7fb;border:1px solid #e1e8f0;border-radius:6px;padding:2px 7px}
 .legend span {display:inline-flex;align-items:center;gap:6px}
 .swatch {display:inline-block;width:15px;height:10px;border-radius:3px}
 #chart {height:750px;width:100%;margin-top:5px;direction:ltr}
@@ -50,6 +53,7 @@ button:hover {background:#f1f6fd}
 <section class="panel">
 <div class="paneltop"><b>HS sections × Year × Trade value</b><span>هر ردیف عمقی یک سال و جریان است؛ چرخش با کشیدن ماوس · جزئیات با قرار دادن ماوس روی بخش</span></div>
 <div class="legend" id="legend"></div>
+<div class="depth-key" id="depth-key"></div>
 <div id="error" role="alert"></div><div id="chart" role="img" aria-label="نمودار سه‌بعدی پشته‌ای ارزش تجارت بر اساس قسمت و کد HS"></div>
 </section>
 <p class="note">هر میله شامل کدهای HS برتر همان سال و جریان و بخش «سایر» است. داده‌ها سالانه‌اند؛ مقدار ۱۴۰۴ جمع ۱۰ ماه گزارش‌شده است. منبع: final_irica.public.trade_clean.</p>
@@ -75,7 +79,7 @@ let chart=null;
 function makeGroups(){
     const modes=directionEl.value==='both'?['import','export']:[directionEl.value];
     const groups=[];
-    for(const year of YEARS) for(const type of modes) groups.push({year,type,id:String(year)+'-'+type,stack:groups.length,label:String(year)+' · '+tradeLabel[type]});
+    for(const year of YEARS) for(const type of modes) groups.push({year,type,id:String(year)+'-'+type,stack:groups.length,label:Number(year).toLocaleString('fa-IR')+' · '+tradeLabel[type]});
     return groups;
 }
 function partRows(group,section,topCount){
@@ -117,6 +121,10 @@ function renderLegend(topCount){
     const rows=[{name:'سایر',color:'#aab6c6'},...Array.from({length:topCount},(_,i)=>({name:'کد برتر '+(i+1).toLocaleString('fa-IR'),color:COLORS[i%COLORS.length]}))];
     document.getElementById('legend').innerHTML=rows.map(item=>'<span><i class="swatch" style="background:'+item.color+'"></i>'+esc(item.name)+'</span>').join('');
 }
+function renderDepthKey(groups){
+    const labels=groups.map((group,index)=>'<span class="depth-item"><b>'+Number(index+1).toLocaleString('fa-IR')+'</b> '+esc(group.label)+'</span>').join('');
+    document.getElementById('depth-key').innerHTML='<strong>ردیف‌های عمق (به ترتیب شمارهٔ پشته):</strong>'+labels;
+}
 function chartOptions(groups,topCount){
     const depth=groups.length*25+50;
     return {
@@ -125,8 +133,9 @@ function chartOptions(groups,topCount){
         title:{text:null},credits:{enabled:false},
         xAxis:{categories:SECTIONS.map(section=>section.short),labels:{style:{fontFamily:'Tahoma, Arial',fontSize:'10px',color:'#506079'},rotation:-25},
             title:{text:'قسمت HS',style:{color:'#506079'}},lineColor:'#afbed0'},
-        zAxis:{categories:groups.map(group=>group.label),title:{text:'سال / جریان',style:{color:'#506079'},position3d:'flap'},
-            labels:{position3d:'flap',style:{fontFamily:'Tahoma, Arial',fontSize:'10px',color:'#506079'}},lineColor:'#afbed0'},
+        zAxis:{type:'category',categories:groups.map(group=>group.label),min:0,max:groups.length-1,tickPositions:groups.map((group,index)=>index),
+            title:{text:'سال / جریان',style:{color:'#506079'},position3d:'flap'},
+            labels:{enabled:true,position3d:'offset',reserveSpace:true,formatter:function(){return groups[this.pos]?groups[this.pos].label:'';},style:{fontFamily:'Tahoma, Arial',fontSize:'10px',color:'#506079'}},lineColor:'#afbed0'},
         yAxis:{min:0,title:{text:'میلیون دلار',style:{color:'#506079'}},labels:{formatter:function(){return Highcharts.numberFormat(this.value,0,'.',',');},style:{color:'#506079'}},gridLineColor:'#e4e9f0'},
         legend:{enabled:false},
         tooltip:{useHTML:true,shared:false,formatter:function(){
@@ -149,6 +158,7 @@ function draw(){
     const count=Math.max(1,Math.min(20,Number(topCountEl.value)||2));
     const groups=makeGroups();
     renderLegend(count);
+    renderDepthKey(groups);
     if(chart) chart.destroy();
     chart=Highcharts.chart('chart',chartOptions(groups,count));
 }
