@@ -75,7 +75,7 @@ let chart=null;
 function makeGroups(){
     const modes=directionEl.value==='both'?['import','export']:[directionEl.value];
     const groups=[];
-    for(const year of YEARS) for(const type of modes) groups.push({year,type,id:String(year)+'-'+type,stack:groups.length+1,label:String(year)+' · '+tradeLabel[type]});
+    for(const year of YEARS) for(const type of modes) groups.push({year,type,id:String(year)+'-'+type,stack:groups.length,label:String(year)+' · '+tradeLabel[type]});
     return groups;
 }
 function partRows(group,section,topCount){
@@ -118,13 +118,15 @@ function renderLegend(topCount){
     document.getElementById('legend').innerHTML=rows.map(item=>'<span><i class="swatch" style="background:'+item.color+'"></i>'+esc(item.name)+'</span>').join('');
 }
 function chartOptions(groups,topCount){
-    const depth=groups.length*17+50;
+    const depth=groups.length*25+50;
     return {
         chart:{type:'column',backgroundColor:'transparent',animation:false,style:{fontFamily:'Tahoma, Arial, sans-serif'},
             options3d:{enabled:true,alpha:17,beta:22,depth:depth,viewDistance:25,frame:{bottom:{size:1,color:'#dbe3ee'},back:{size:1,color:'#f7f9fc'},side:{size:1,color:'#f7f9fc'}}}},
         title:{text:null},credits:{enabled:false},
         xAxis:{categories:SECTIONS.map(section=>section.short),labels:{style:{fontFamily:'Tahoma, Arial',fontSize:'10px',color:'#506079'},rotation:-25},
             title:{text:'قسمت HS',style:{color:'#506079'}},lineColor:'#afbed0'},
+        zAxis:{categories:groups.map(group=>group.label),title:{text:'سال / جریان',style:{color:'#506079'},position3d:'flap'},
+            labels:{position3d:'flap',style:{fontFamily:'Tahoma, Arial',fontSize:'10px',color:'#506079'}},lineColor:'#afbed0'},
         yAxis:{min:0,title:{text:'میلیون دلار',style:{color:'#506079'}},labels:{formatter:function(){return Highcharts.numberFormat(this.value,0,'.',',');},style:{color:'#506079'}},gridLineColor:'#e4e9f0'},
         legend:{enabled:false},
         tooltip:{useHTML:true,shared:false,formatter:function(){
@@ -132,7 +134,7 @@ function chartOptions(groups,topCount){
             const identity=item.kind==='others'?'سایر کدهای تعرفه':'کد HS <b dir="ltr">'+esc(item.code)+'</b>'+(item.description?'<br>'+esc(item.description):'');
             return '<div style="direction:rtl;text-align:right;font-family:Tahoma,Arial;line-height:1.9;min-width:210px"><b>'+esc(item.trade)+' · '+item.year+'</b><br>قسمت '+esc(item.short)+' — '+esc(item.section)+'<br>'+identity+'<br>ارزش این بخش: <b dir="ltr">$'+fmt(item.usd)+'</b><br>مجموع قسمت: <b dir="ltr">$'+fmt(item.sectionTotal)+'</b><br>'+fmt(item.usd/1e6,2)+' میلیون دلار</div>';
         }},
-        plotOptions:{column:{stacking:'normal',grouping:false,depth:12,groupZPadding:5,groupPadding:0.08,pointPadding:0.02,borderWidth:0,animation:false},series:{animation:false,states:{inactive:{opacity:1},hover:{brightness:0.06}}}},
+        plotOptions:{column:{stacking:'normal',grouping:false,depth:20,groupZPadding:5,groupPadding:0.08,pointPadding:0.02,borderWidth:0,animation:false},series:{animation:false,states:{inactive:{opacity:1},hover:{brightness:0.06}}}},
         series:buildSeries(groups,topCount)
     };
 }
