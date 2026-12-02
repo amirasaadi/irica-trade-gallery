@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ساختار سه‌بعدی تجارت ایران بر اساس قسمت‌های HS | Highcharts</title>
+<style>
+:root {font-family:Tahoma,"Segoe UI",Arial,sans-serif;color:#17243b;background:#f5f7fb}
+* {box-sizing:border-box}
+body {margin:0;background:#f5f7fb;color:#152238}
+main {max-width:1600px;margin:0 auto;padding:22px 25px 32px}
+header {display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+h1 {font-size:23px;margin:0 0 8px;font-weight:750}
+p.sub {font-size:13px;color:#61718a;margin:0;line-height:1.8}
+a {color:#315f9e}
+.controls {display:flex;align-items:end;flex-wrap:wrap;gap:13px;background:#fff;border:1px solid #e3e8f1;padding:14px 17px;border-radius:13px;margin-top:20px}
+.control {display:flex;flex-direction:column;gap:7px;font-size:12px;color:#5b6d86}
+select,button {font:inherit;font-size:14px;border:1px solid #cdd6e5;border-radius:8px;padding:10px 12px;background:#fff;color:#152238;min-width:145px;min-height:40px}
+button {color:#254465;cursor:pointer}
+button:hover {background:#f1f6fd}
+.panel {background:#fff;border:1px solid #e3e8f1;border-radius:14px;margin-top:15px;overflow:hidden;padding:15px 20px}
+.paneltop {display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.paneltop b {font-size:15px}
+.paneltop span,.note {color:#6d7d94;font-size:12px;line-height:1.8}
+.legend {display:flex;gap:10px 16px;flex-wrap:wrap;margin:12px 0 0;color:#52627a;font-size:12px}
+.legend span {display:inline-flex;align-items:center;gap:6px}
+.swatch {display:inline-block;width:15px;height:10px;border-radius:3px}
+#chart {height:750px;width:100%;margin-top:5px;direction:ltr}
+#error {display:none;color:#b42318;background:#fff2f0;padding:12px 14px;margin-top:12px;border-radius:8px;line-height:1.7}
+.note {margin:12px 0 0}
+@media(max-width:850px){main{padding:14px}h1{font-size:19px}#chart{height:650px}}
+@media(max-width:490px){main{padding:10px}.panel{padding:12px}#chart{height:580px}select,button{min-width:130px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><h1>ساختار سه‌بعدی تجارت ایران بر اساس قسمت‌های HS</h1>
+<p class="sub">نسخهٔ مقایسه‌ای با Highcharts · محور افقی: قسمت HS · عمق: سال و جریان تجارت · ارتفاع: میلیون دلار</p></div>
+<a href="irica_hs_sections_3d.html">مشاهدهٔ نسخهٔ ECharts</a>
+</header>
+<section class="controls" aria-label="فیلترهای نمودار">
+<label class="control">جریان تجارت
+<select id="direction"><option value="both">صادرات و واردات</option><option value="import">فقط واردات</option><option value="export">فقط صادرات</option></select></label>
+<label class="control">تعداد کد HS برتر در هر میله
+<select id="topCount"><option value="1">۱</option><option value="2" selected>۲</option><option value="3">۳</option><option value="4">۴</option><option value="5">۵</option><option value="6">۶</option><option value="7">۷</option><option value="8">۸</option><option value="9">۹</option><option value="10">۱۰</option><option value="11">۱۱</option><option value="12">۱۲</option><option value="13">۱۳</option><option value="14">۱۴</option><option value="15">۱۵</option><option value="16">۱۶</option><option value="17">۱۷</option><option value="18">۱۸</option><option value="19">۱۹</option><option value="20">۲۰</option></select></label>
+<button type="button" id="reset">بازنشانی زاویه دید</button>
+<button type="button" id="csv">خروجی CSV</button>
+</section>
+<section class="panel">
+<div class="paneltop"><b>HS sections × Year × Trade value</b><span>هر ردیف عمقی یک سال و جریان است؛ چرخش با کشیدن ماوس · جزئیات با قرار دادن ماوس روی بخش</span></div>
+<div class="legend" id="legend"></div>
+<div id="error" role="alert"></div><div id="chart" role="img" aria-label="نمودار سه‌بعدی پشته‌ای ارزش تجارت بر اساس قسمت و کد HS"></div>
+</section>
+<p class="note">هر میله شامل کدهای HS برتر همان سال و جریان و بخش «سایر» است. داده‌ها سالانه‌اند؛ مقدار ۱۴۰۴ جمع ۱۰ ماه گزارش‌شده است. منبع: final_irica.public.trade_clean.</p>
+</main>
+<script src="https://code.highcharts.com/13.0.1/highcharts.js"></script>
+<script src="https://code.highcharts.com/13.0.1/highcharts-3d.js"></script>
+<script src="irica_hs_section_top_codes.js"></script>
+<script src="irica_hs_section_annual_totals.js"></script>
+<script>
+'use strict';
+const YEARS=[1400,1401,1402,1403,1404];
+const SECTIONS=[{"number":1,"short":"حیوانی","title":"حیوانات زنده و محصولات حیوانی","chapters":"01–05"},{"number":2,"short":"نباتی","title":"محصولات نباتی","chapters":"06–14"},{"number":3,"short":"روغن‌ها","title":"چربی‌ها و روغن‌های حیوانی و نباتی","chapters":"15"},{"number":4,"short":"غذایی","title":"محصولات صنایع غذایی، نوشیدنی‌ها و دخانیات","chapters":"16–24"},{"number":5,"short":"معدنی","title":"محصولات معدنی","chapters":"25–27"},{"number":6,"short":"شیمیایی","title":"محصولات صنایع شیمیایی و صنایع وابسته","chapters":"28–38"},{"number":7,"short":"پلاستیک","title":"پلاستیک و کائوچو و مصنوعات آن‌ها","chapters":"39–40"},{"number":8,"short":"چرم","title":"پوست و چرم و مصنوعات آن‌ها","chapters":"41–43"},{"number":9,"short":"چوب","title":"چوب، چوب‌پنبه و مصنوعات آن‌ها","chapters":"44–46"},{"number":10,"short":"کاغذ","title":"خمیر چوب، کاغذ و محصولات چاپی","chapters":"47–49"},{"number":11,"short":"نساجی","title":"مواد نسجی و مصنوعات آن","chapters":"50–63"},{"number":12,"short":"کفش","title":"کفش، کلاه، چتر و مصنوعات مشابه","chapters":"64–67"},{"number":13,"short":"سنگ و شیشه","title":"مصنوعات سنگ، سرامیک و شیشه","chapters":"68–70"},{"number":14,"short":"گران‌بها","title":"مروارید، سنگ‌ها و فلزات گران‌بها","chapters":"71"},{"number":15,"short":"فلزات","title":"فلزات معمولی و مصنوعات آن‌ها","chapters":"72–83"},{"number":16,"short":"ماشین‌آلات","title":"ماشین‌آلات و تجهیزات مکانیکی و الکتریکی","chapters":"84–85"},{"number":17,"short":"حمل‌ونقل","title":"وسایل نقلیه و تجهیزات حمل‌ونقل","chapters":"86–89"},{"number":18,"short":"ابزار دقیق","title":"ابزارهای دقیق و پزشکی، ساعت و آلات موسیقی","chapters":"90–92"},{"number":19,"short":"تسلیحات","title":"اسلحه، مهمات و اجزای آن‌ها","chapters":"93"},{"number":20,"short":"متفرقه","title":"مصنوعات گوناگون","chapters":"94–96"},{"number":21,"short":"هنری","title":"آثار هنری، اشیای کلکسیونی و عتیقه","chapters":"97"},{"number":22,"short":"ویژه ملی","title":"ردیف‌های تعرفه‌ای ملی؛ فصل‌های ۹۸ و ۹۹ (خارج از ۲۱ قسمت HS)","chapters":"98–99"}];
+const HS_TOP_CODES=window.HS_TOP_CODES||{};
+const HS_SECTION_TOTALS=window.HS_SECTION_TOTALS||{};
+const COLORS=['#2457c5','#0f9f8f','#dc5a43','#8a59c2','#dd9b22','#3478a8','#bd477b','#6d9634','#795548','#4f5d75','#e07b39','#4b8f8c','#9b6b27','#5969b3','#ae4f3d','#3f7d55','#b24c9b','#667a8a','#c07d2c','#5570a3'];
+const directionEl=document.getElementById('direction');
+const topCountEl=document.getElementById('topCount');
+const errorEl=document.getElementById('error');
+const esc=(value)=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const fmt=(value,digits=0)=>Number(value).toLocaleString('en-US',{maximumFractionDigits:digits,minimumFractionDigits:digits});
+const tradeLabel={import:'واردات',export:'صادرات'};
+let chart=null;
+function makeGroups(){
+    const modes=directionEl.value==='both'?['import','export']:[directionEl.value];
+    const groups=[];
+    for(const year of YEARS) for(const type of modes) groups.push({year,type,id:String(year)+'-'+type,label:String(year)+' · '+tradeLabel[type]});
+    return groups;
+}
+function partRows(group,section,topCount){
+    const annual=((HS_SECTION_TOTALS[String(group.year)]||{})[group.type]||{});
+    const sectionTotal=Number(annual[String(section.number)]||0);
+    const candidates=((((HS_TOP_CODES[String(group.year)]||{})[group.type]||{})[String(section.number)])||[]).slice(0,topCount);
+    const topTotal=candidates.reduce((sum,row)=>sum+Number(row[1]||0),0);
+    const other=sectionTotal-topTotal;
+    const parts=[{kind:'others',rank:null,code:'',description:'سایر کدهای تعرفه',usd:Math.abs(other)<0.005?0:other}];
+    for(let i=0;i<topCount;i++){
+        const row=candidates[i];
+        parts.push({kind:'hs',rank:i+1,code:row?row[0]:'',description:row?row[2]:'',usd:row?Number(row[1]):0});
+    }
+    return parts.map(part=>({
+        y:Math.max(0,part.usd/1e6),
+        custom:{year:group.year,type:group.type,trade:tradeLabel[group.type],section:section.title,short:section.short,chapters:section.chapters,
+            sectionTotal:sectionTotal,kind:part.kind,rank:part.rank,code:part.code,description:part.kind==='others'?'سایر کدهای تعرفه':part.description,usd:part.usd}
+    }));
+}
+function buildSeries(groups,topCount){
+    const series=[];
+    const ranks=Array.from({length:topCount},(_,i)=>i+1);
+    for(let groupIndex=0;groupIndex<groups.length;groupIndex++){
+        const group=groups[groupIndex];
+        const palette=[{key:0,name:'سایر',color:'#aab6c6'},...ranks.map(rank=>({key:rank,name:'کد برتر '+rank.toLocaleString('fa-IR'),color:COLORS[(rank-1)%COLORS.length]}))];
+        for(const part of palette){
+            series.push({
+                type:'column',name:group.label+' · '+part.name,stack:group.id,grouping:false,
+                color:part.color,showInLegend:false,
+                data:SECTIONS.map(section=>partRows(group,section,topCount)[part.key]),
+                tooltip:{},
+                custom:{group:group.label,part:part.name}
+            });
+        }
+    }
+    return series;
+}
+function renderLegend(topCount){
+    const rows=[{name:'سایر',color:'#aab6c6'},...Array.from({length:topCount},(_,i)=>({name:'کد برتر '+(i+1).toLocaleString('fa-IR'),color:COLORS[i%COLORS.length]}))];
+    document.getElementById('legend').innerHTML=rows.map(item=>'<span><i class="swatch" style="background:'+item.color+'"></i>'+esc(item.name)+'</span>').join('');
+}
+function chartOptions(groups,topCount){
+    const depth=groups.length*17+50;
+    return {
+        chart:{type:'column',backgroundColor:'transparent',animation:false,style:{fontFamily:'Tahoma, Arial, sans-serif'},
+            options3d:{enabled:true,alpha:17,beta:22,depth:depth,viewDistance:25,frame:{bottom:{size:1,color:'#dbe3ee'},back:{size:1,color:'#f7f9fc'},side:{size:1,color:'#f7f9fc'}}}},
+        title:{text:null},credits:{enabled:false},
+        xAxis:{categories:SECTIONS.map(section=>section.short),labels:{style:{fontFamily:'Tahoma, Arial',fontSize:'10px',color:'#506079'},rotation:-25},
+            title:{text:'قسمت HS',style:{color:'#506079'}},lineColor:'#afbed0'},
+        yAxis:{min:0,title:{text:'میلیون دلار',style:{color:'#506079'}},labels:{formatter:function(){return Highcharts.numberFormat(this.value,0,'.',',');},style:{color:'#506079'}},gridLineColor:'#e4e9f0'},
+        legend:{enabled:false},
+        tooltip:{useHTML:true,shared:false,formatter:function(){
+            const item=this.point.custom||{};
+            const identity=item.kind==='others'?'سایر کدهای تعرفه':'کد HS <b dir="ltr">'+esc(item.code)+'</b>'+(item.description?'<br>'+esc(item.description):'');
+            return '<div style="direction:rtl;text-align:right;font-family:Tahoma,Arial;line-height:1.9;min-width:210px"><b>'+esc(item.trade)+' · '+item.year+'</b><br>قسمت '+esc(item.short)+' — '+esc(item.section)+'<br>'+identity+'<br>ارزش این بخش: <b dir="ltr">$'+fmt(item.usd)+'</b><br>مجموع قسمت: <b dir="ltr">$'+fmt(item.sectionTotal)+'</b><br>'+fmt(item.usd/1e6,2)+' میلیون دلار</div>';
+        }},
+        plotOptions:{column:{stacking:'normal',grouping:false,depth:12,groupZPadding:5,groupPadding:0.08,pointPadding:0.02,borderWidth:0,animation:false},series:{animation:false,states:{inactive:{opacity:1},hover:{brightness:0.06}}}},
+        series:buildSeries(groups,topCount)
+    };
+}
+function draw(){
+    if(typeof Highcharts==='undefined'){
+        errorEl.style.display='block';errorEl.textContent='Highcharts بارگذاری نشد؛ اتصال اینترنت یا CDN را بررسی کنید.';return;
+    }
+    if(!window.HS_TOP_CODES||!window.HS_SECTION_TOTALS){
+        errorEl.style.display='block';errorEl.textContent='داده‌های کد HS یا جمع سالانه بارگذاری نشد.';return;
+    }
+    errorEl.style.display='none';
+    const count=Math.max(1,Math.min(20,Number(topCountEl.value)||2));
+    const groups=makeGroups();
+    renderLegend(count);
+    if(chart) chart.destroy();
+    chart=Highcharts.chart('chart',chartOptions(groups,count));
+}
+function downloadCsv(){
+    const count=Math.max(1,Math.min(20,Number(topCountEl.value)||2));
+    const output=[['year','trade_type','hs_section','segment','rank','hs_code','description','value_usd','section_total_usd']];
+    for(const group of makeGroups()) for(const section of SECTIONS){
+        const rows=partRows(group,section,count);
+        rows.forEach(point=>{const p=point.custom;output.push([p.year,p.trade,section.number,p.kind==='others'?'سایر':'HS top',p.rank||'',p.code,p.description,p.usd.toFixed(2),p.sectionTotal.toFixed(2)]);});
+    }
+    const csv='\ufeff'+output.map(row=>row.map(value=>'"'+String(value).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+    const link=document.createElement('a');link.href=url;link.download='irica_hs_sections_highcharts_1400_1404.csv';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+document.getElementById('direction').addEventListener('change',draw);
+document.getElementById('topCount').addEventListener('change',draw);
+document.getElementById('reset').addEventListener('click',()=>{if(chart){chart.update({chart:{options3d:{alpha:17,beta:22}}});}});
+document.getElementById('csv').addEventListener('click',downloadCsv);
+draw();
+</script>
+</body>
+</html>
