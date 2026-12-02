@@ -154,22 +154,25 @@ function draw() {
     if(negative.length) displayError(`${negative.length} مقدار سالانه-قسمت منفی ثبت شده است. برای نمایش ارتفاع مثبت ستون‌ها این خانه‌ها روی صفر قرار می‌گیرند؛ مقدار واقعی منفی در Hover و CSV محفوظ است.`);
     const selectedKeys = state.keys.map(x=>x.label);
     const stackNames=Array.from({length:topCount},(_,i)=>`کد برتر ${(i+1).toLocaleString('fa-IR')}`).concat('سایر');
-    const series=stackNames.map((name,segmentIndex)=>({
+    const series=stackNames.map((name,segmentIndex)=>{
+        const seriesColor=segmentIndex===topCount?'#aab6c6':segmentColors[segmentIndex%segmentColors.length];
+        return {
         name,type:'bar3D',coordinateSystem:'cartesian3D',stack:'hs-section-trade',
+        itemStyle:{color:seriesColor,opacity:0.96},
         data:state.cells.map((cell,cellIndex)=>{
             const segment=cellSegments[cellIndex][segmentIndex];
             return {
                 value:[cell.xi,cell.yi,Math.max(0,segment.usd/1e6)],
-                itemStyle:{color:segmentIndex===topCount?'#aab6c6':segmentColors[segmentIndex%segmentColors.length],opacity:0.96},
                 meta:{year:cell.row.year,trade:kindFor[cell.row.type],section:cell.section.title,
                     roman:cell.section.roman,short:cell.section.short,chapters:cell.section.chapters,
                     sectionUsd:cell.usd,kind:segment.kind,rank:segment.rank,code:segment.code,
                     description:segment.description,usd:segment.usd}
             };
         }),
-        shading:'lambert',bevelSize:0.02,bevelSmoothness:2,
-        label:{show:false},emphasis:{label:{show:false},itemStyle:{opacity:1}}
-    }));
+        shading:'color',bevelSize:0,bevelSmoothness:0,
+        label:{show:false},emphasis:{label:{show:false},itemStyle:{color:seriesColor,opacity:1}}
+        };
+    });
     const option={
         backgroundColor:'#fff',
         legend:{type:'scroll',top:4,left:12,right:12,data:stackNames,textStyle:{color:'#506079',fontFamily:'Tahoma, Arial',fontSize:11}},
