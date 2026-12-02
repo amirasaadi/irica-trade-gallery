@@ -23,16 +23,18 @@ button:hover {background:#f1f6fd}
 .paneltop b {font-size:15px}
 .paneltop span,.note {color:#6d7d94;font-size:12px;line-height:1.8}
 .legend {display:flex;gap:10px 16px;flex-wrap:wrap;margin:12px 0 0;color:#52627a;font-size:12px}
-.depth-key {display:flex;gap:7px 12px;flex-wrap:wrap;align-items:center;margin-top:8px;color:#465a73;font-size:11px;line-height:1.8}
-.depth-key strong {color:#273b55}
-.depth-item {white-space:nowrap;background:#f4f7fb;border:1px solid #e1e8f0;border-radius:6px;padding:2px 7px}
 .legend span {display:inline-flex;align-items:center;gap:6px}
 .swatch {display:inline-block;width:15px;height:10px;border-radius:3px}
-#chart {height:750px;width:100%;margin-top:5px;direction:ltr}
+.chart-layout {display:flex;align-items:stretch;gap:10px;margin-top:5px;direction:rtl}
+.depth-labels {flex:0 0 118px;align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:12px 8px;border-left:1px solid #e5eaf2;color:#43556f;font-size:12px;text-align:right}
+.depth-labels-title {font-size:11px;color:#7a8aa0;margin-bottom:2px}
+.depth-year {white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
+.depth-flow {font-size:10px;font-weight:400;color:#73839a;margin-right:3px}
+#chart {height:750px;min-width:0;flex:1;margin-top:0;direction:ltr}
 #error {display:none;color:#b42318;background:#fff2f0;padding:12px 14px;margin-top:12px;border-radius:8px;line-height:1.7}
 .note {margin:12px 0 0}
 @media(max-width:850px){main{padding:14px}h1{font-size:19px}#chart{height:650px}}
-@media(max-width:490px){main{padding:10px}.panel{padding:12px}#chart{height:580px}select,button{min-width:130px}}
+@media(max-width:490px){main{padding:10px}.panel{padding:12px}.chart-layout{gap:4px}.depth-labels{flex-basis:86px;padding:8px 4px;font-size:11px;gap:10px}#chart{height:580px}select,button{min-width:130px}}
 </style>
 </head>
 <body>
@@ -53,8 +55,7 @@ button:hover {background:#f1f6fd}
 <section class="panel">
 <div class="paneltop"><b>HS sections × Year × Trade value</b><span>هر ردیف عمقی یک سال و جریان است؛ چرخش با کشیدن ماوس · جزئیات با قرار دادن ماوس روی بخش</span></div>
 <div class="legend" id="legend"></div>
-<div class="depth-key" id="depth-key"></div>
-<div id="error" role="alert"></div><div id="chart" role="img" aria-label="نمودار سه‌بعدی پشته‌ای ارزش تجارت بر اساس قسمت و کد HS"></div>
+<div id="error" role="alert"></div><div class="chart-layout"><div id="chart" role="img" aria-label="نمودار سه‌بعدی پشته‌ای ارزش تجارت بر اساس قسمت و کد HS"></div><aside class="depth-labels" id="depth-labels" aria-label="برچسب سال‌های محور عمق"></aside></div>
 </section>
 <p class="note">هر میله شامل کدهای HS برتر همان سال و جریان و بخش «سایر» است. داده‌ها سالانه‌اند؛ مقدار ۱۴۰۴ جمع ۱۰ ماه گزارش‌شده است. منبع: final_irica.public.trade_clean.</p>
 </main>
@@ -121,9 +122,9 @@ function renderLegend(topCount){
     const rows=[{name:'سایر',color:'#aab6c6'},...Array.from({length:topCount},(_,i)=>({name:'کد برتر '+(i+1).toLocaleString('fa-IR'),color:COLORS[i%COLORS.length]}))];
     document.getElementById('legend').innerHTML=rows.map(item=>'<span><i class="swatch" style="background:'+item.color+'"></i>'+esc(item.name)+'</span>').join('');
 }
-function renderDepthKey(groups){
-    const labels=groups.map((group,index)=>'<span class="depth-item"><b>'+Number(index+1).toLocaleString('fa-IR')+'</b> '+esc(group.label)+'</span>').join('');
-    document.getElementById('depth-key').innerHTML='<strong>ردیف‌های عمق (به ترتیب شمارهٔ پشته):</strong>'+labels;
+function renderDepthLabels(){
+    const years=YEARS.map(year=>'<div class="depth-year">'+Number(year).toLocaleString('fa-IR')+(directionEl.value==='both'?'<span class="depth-flow">واردات · صادرات</span>':'<span class="depth-flow">'+tradeLabel[directionEl.value]+'</span>')+'</div>').join('');
+    document.getElementById('depth-labels').innerHTML='<div class="depth-labels-title">سال / جریان</div>'+years;
 }
 function chartOptions(groups,topCount){
     const depth=groups.length*25+50;
@@ -134,9 +135,7 @@ function chartOptions(groups,topCount){
         xAxis:{categories:SECTIONS.map(section=>section.short),labels:{style:{fontFamily:'Tahoma, Arial',fontSize:'10px',color:'#506079'},rotation:-25},
             title:{text:'قسمت HS',style:{color:'#506079'}},lineColor:'#afbed0'},
         zAxis:{type:'category',categories:groups.map(group=>group.label),min:0,max:groups.length-1,
-            tickPositions:groups.map((group,index)=>({group,index})).filter(item=>directionEl.value!=='both'||item.group.type==='import').map(item=>item.index),
-            title:{text:directionEl.value==='both'?'سال (واردات / صادرات)':'سال',style:{color:'#506079'},position3d:'flap'},
-            labels:{enabled:true,position3d:'offset',reserveSpace:true,formatter:function(){const group=groups[this.pos];return group?Number(group.year).toLocaleString('fa-IR'):'';},style:{fontFamily:'Tahoma, Arial',fontSize:'11px',color:'#506079'}},lineColor:'#afbed0'},
+            title:{text:null},labels:{enabled:false},lineColor:'#afbed0'},
         yAxis:{min:0,title:{text:'میلیون دلار',style:{color:'#506079'}},labels:{formatter:function(){return Highcharts.numberFormat(this.value,0,'.',',');},style:{color:'#506079'}},gridLineColor:'#e4e9f0'},
         legend:{enabled:false},
         tooltip:{useHTML:true,shared:false,formatter:function(){
@@ -159,7 +158,7 @@ function draw(){
     const count=Math.max(1,Math.min(20,Number(topCountEl.value)||2));
     const groups=makeGroups();
     renderLegend(count);
-    renderDepthKey(groups);
+    renderDepthLabels();
     if(chart) chart.destroy();
     chart=Highcharts.chart('chart',chartOptions(groups,count));
 }
