@@ -16,7 +16,6 @@ p.sub {font-size:13px;color:#61718a;margin:0;line-height:1.8}
 .controls {display:flex;align-items:end;flex-wrap:wrap;gap:13px;background:white;border:1px solid #e3e8f1;padding:14px 17px;border-radius:13px;margin-top:20px}
 .control {display:flex;flex-direction:column;gap:7px;font-size:12px;color:#5b6d86}
 select {font-size:14px;border:1px solid #cdd6e5;border-radius:8px;padding:10px 12px;background:#fff;color:#152238;min-width:150px}
-.check {display:flex;gap:7px;align-items:center;padding-bottom:9px;font-size:13px;color:#374b65}
 button {border:1px solid #cbd5e1;background:#fff;color:#254465;border-radius:8px;padding:10px 14px;min-height:40px;font-family:inherit;cursor:pointer}
 button:hover {background:#f1f6fd}
 .metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:15px}
@@ -50,7 +49,6 @@ button:hover {background:#f1f6fd}
 <option value="import">فقط واردات</option>
 <option value="export">فقط صادرات</option>
 </select></label>
-<label class="check"><input type="checkbox" id="national"> نمایش ردیف‌های ویژه ملی (۹۸–۹۹)</label>
 <button type="button" id="reset">بازنشانی زاویه دید</button>
 <button type="button" id="csv">خروجی CSV</button>
 </section>
@@ -74,7 +72,6 @@ const DB = {"years":[1400,1401,1402,1403,1404],"sections":[{"number":1,"roman":"
 const chartEl = document.getElementById('chart');
 const errorEl = document.getElementById('error');
 const dirEl = document.getElementById('direction');
-const nationalEl = document.getElementById('national');
 const allSections = DB.sections;
 const kindFor = {import:'واردات', export:'صادرات'};
 const fnum = (value, decimals=1) => Number(value).toLocaleString('en-US', {maximumFractionDigits:decimals, minimumFractionDigits:decimals});
@@ -92,14 +89,12 @@ function displayError(msg) {errorEl.style.display='block';errorEl.textContent=ms
 const byMonth = DB.records;
 function getState() {
     const monthEnd = 12;
-    const includeNational = nationalEl.checked;
-    const sections = allSections.filter(s=>includeNational || !s.national);
+    const sections = allSections;
     const modes = dirEl.value==='both' ? ['import','export'] : [dirEl.value];
     const totals = new Map();
     for (const r of byMonth) {
         const [year,month,kind,section,usd] = r;
         if(month > monthEnd) continue;
-        if(!includeNational && section===22) continue;
         const mode = kind === 'واردات' ? 'import' : 'export';
         const k = [year,mode,section].join('|');
         totals.set(k, (totals.get(k)||0) + usd);
@@ -115,7 +110,7 @@ function getState() {
             cells.push({xi,yi,usd,section,row});
         }
     }
-    return {sections, keys, cells, monthEnd, includeNational};
+    return {sections, keys, cells, monthEnd};
 }
 function updateMetrics(state) {
     const totalByType={import:0,export:0};
@@ -125,7 +120,7 @@ function updateMetrics(state) {
     const available = {import:0, export:0};
     const allMap = new Map();
     for(const r of byMonth){
-        if(r[1] > state.monthEnd || (!state.includeNational && r[3]===22)) continue;
+        if(r[1] > state.monthEnd) continue;
         const type=r[2]==='واردات'?'import':'export';
         available[type]+=r[4];
     }
@@ -224,14 +219,13 @@ function init() {
         }
     }
     document.getElementById('coverage').textContent='پوشش داده‌ها: '+warnings.join(' | ');
-    document.getElementById('national').checked=true; // preserve national 98–99, as in earlier chart
     if(typeof echarts==='undefined') {
         displayError('ECharts / ECharts GL بارگذاری نشد. اینترنت یا CDN را بررسی کنید، یا فایل را با --embed-js بسازید.');
         updateMetrics(getState()); return;
     }
     try {chart=echarts.init(chartEl,null,{renderer:'canvas'});draw();}
     catch(e) {displayError('خطا در راه‌اندازی نمودار سه‌بعدی: '+String(e));return;}
-    for(const id of ['direction','national']){
+    for(const id of ['direction']){
         document.getElementById(id).addEventListener('change',draw);
     }
     document.getElementById('reset').addEventListener('click',draw);
