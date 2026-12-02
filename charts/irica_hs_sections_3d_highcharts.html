@@ -133,9 +133,10 @@ function chartOptions(groups,topCount){
         title:{text:null},credits:{enabled:false},
         xAxis:{categories:SECTIONS.map(section=>section.short),labels:{style:{fontFamily:'Tahoma, Arial',fontSize:'10px',color:'#506079'},rotation:-25},
             title:{text:'قسمت HS',style:{color:'#506079'}},lineColor:'#afbed0'},
-        zAxis:{type:'category',categories:groups.map(group=>group.label),min:0,max:groups.length-1,tickPositions:groups.map((group,index)=>index),
-            title:{text:'سال / جریان',style:{color:'#506079'},position3d:'flap'},
-            labels:{enabled:true,position3d:'offset',reserveSpace:true,formatter:function(){return groups[this.pos]?groups[this.pos].label:'';},style:{fontFamily:'Tahoma, Arial',fontSize:'10px',color:'#506079'}},lineColor:'#afbed0'},
+        zAxis:{type:'category',categories:groups.map(group=>group.label),min:0,max:groups.length-1,
+            tickPositions:groups.map((group,index)=>({group,index})).filter(item=>directionEl.value!=='both'||item.group.type==='import').map(item=>item.index),
+            title:{text:directionEl.value==='both'?'سال (واردات / صادرات)':'سال',style:{color:'#506079'},position3d:'flap'},
+            labels:{enabled:true,position3d:'offset',reserveSpace:true,formatter:function(){const group=groups[this.pos];return group?Number(group.year).toLocaleString('fa-IR'):'';},style:{fontFamily:'Tahoma, Arial',fontSize:'11px',color:'#506079'}},lineColor:'#afbed0'},
         yAxis:{min:0,title:{text:'میلیون دلار',style:{color:'#506079'}},labels:{formatter:function(){return Highcharts.numberFormat(this.value,0,'.',',');},style:{color:'#506079'}},gridLineColor:'#e4e9f0'},
         legend:{enabled:false},
         tooltip:{useHTML:true,shared:false,formatter:function(){
