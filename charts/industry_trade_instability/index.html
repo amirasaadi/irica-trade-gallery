@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>نقشه حرارتی تغییرات ساختاری تجارت صنایع ایران | Iran Industry Trade Instability Heatmap</title>
+  <style>
+    :root { font: 15px/1.8 Tahoma, "Segoe UI", sans-serif; color: #172f36; background: #f5f7f6; --muted: #506565; --line: #d3dddb; --accent: #06665f; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 1560px; margin: auto; padding: 22px clamp(12px, 3vw, 48px) 48px; }
+    a { color: var(--accent); text-underline-offset: .25em; }
+    header { margin: 20px 0; }
+    h1 { margin: 0; font-size: clamp(24px, 3vw, 38px); line-height: 1.6; }
+    header p { margin: 0; color: var(--muted); font-size: 15px; }
+    h2 { font-size: 19px; margin: 0; }
+    p { margin: 6px 0; }
+    .filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 20px; padding: 16px 20px; background: #e4efec; border-radius: 9px; }
+    label { display: grid; gap: 4px; font-size: 13px; font-weight: bold; }
+    select, button { font: inherit; color: inherit; }
+    select { width: 100%; background: white; border: 1px solid #99aeaa; border-radius: 5px; padding: 6px; min-height: 38px; }
+    :focus-visible { outline: 3px solid #247a9a; outline-offset: 3px; }
+    article, details { background: white; border: 1px solid var(--line); border-radius: 9px; margin-top: 16px; padding: 16px clamp(10px, 1.6vw, 25px); }
+    .heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 20px; }
+    .note, #coverage { color: var(--muted); font-size: 13px; }
+    .legend { display: inline-flex; gap: 6px; align-items: center; }
+    .swatch { width: 14px; height: 14px; display: inline-block; background: #d1d2cf; }
+    .scroll { overflow-x: auto; }
+    .chart-scroll { direction: ltr; }
+    #heatmap { min-width: 960px; height: 705px; direction: ltr; }
+    .axis-title { display: block; width: 246px; white-space: normal; text-align: right; direction: rtl; font: 12px/1.45 Tahoma,sans-serif; color: #243f43; }
+    table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+    .summary { min-width: 810px; margin-top: 10px; }
+    .summary th, .summary td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: center; }
+    .summary th:first-child { text-align: right; max-width: 345px; }
+    .summary thead { background: #eef4f2; }
+    .summary tbody th { font-weight: normal; }
+    .delta { font-weight: bold; color: #184f59; }
+    .sort { background: none; border: 0; cursor: pointer; color: var(--accent); padding: 4px; font-weight: bold; }
+    summary { cursor: pointer; font-weight: bold; }
+    .tip { direction: rtl; text-align: right; white-space: normal; width: min(320px, 75vw); line-height: 1.55; }
+    .tip p { margin: 2px 0; }
+    .tip table { font-size: 12px; margin: 4px 0; }
+    .tip th, .tip td { text-align: right; padding: 2px 4px; }
+    .tip thead, .tip .score { color: #124f51; }
+    @media (max-width: 780px) {
+      .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 12px; gap: 8px; }
+      #heatmap { min-width: 810px; }
+      .axis-title { width: 178px; font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <nav><a href="../../index.html">بازگشت به گالری نمودارها</a></nav>
+  <header>
+    <h1>نقشه حرارتی تغییرات ساختاری تجارت صنایع ایران</h1>
+    <p lang="en"><bdi>Iran Industry Trade Instability Heatmap</bdi></p>
+  </header>
+  <section class="filters" aria-label="تنظیمات تحلیل">
+    <label>نوع تجارت<select id="flow"><option value="import">واردات</option><option value="export">صادرات</option></select></label>
+    <label>معیار سهم هر رابطه<select id="measure"><option value="usd">ارزش دلاری</option><option value="kg">وزن (کیلوگرم)</option></select></label>
+    <label>سطح تحلیل<select id="level">
+      <option value="0">کد کالای هشت‌رقمی (HS)</option><option value="1">کشور</option><option value="2">گمرک</option>
+      <option value="3">کالا × کشور</option><option value="4">کالا × گمرک</option><option value="5" selected>کالا × کشور × گمرک</option>
+    </select></label>
+    <label>دورهٔ مقایسه<select id="mode">
+      <option value="mom">ماه قبل</option><option value="yoy">ماه مشابه سال قبل</option>
+      <option value="rolling">سه ماه اخیر با سه ماه پیشین</option>
+    </select></label>
+  </section>
+  <p id="coverage" aria-live="polite"></p>
+  <article>
+    <div class="heading"><h2>تغییر ترکیب تجارت در هر صنعت</h2><span class="legend note"><i class="swatch"></i> فاقد داده یا شاخص تعریف‌نشده</span></div>
+    <p class="note">شاخص ۰٪ یعنی سهم روابط ثابت مانده و ۱۰۰٪ یعنی دو دوره هیچ رابطهٔ مشترکی ندارند. برای بزرگ‌نمایی، بازه‌ای را روی محور زمان بکشید.</p>
+    <div class="scroll chart-scroll" tabindex="0" aria-label="نقشهٔ ۶۰ ماهه، قابل پیمایش افقی"><div id="heatmap"></div></div>
+  </article>
+  <article>
+    <h2>مقایسهٔ سال ۱۴۰۴ با میانگین ۱۴۰۰ تا ۱۴۰۳</h2>
+    <p id="finding" aria-live="polite"></p>
+    <p class="note">میانگین‌ها فقط ماه‌هایی را پوشش می‌دهند که در هر پنج سال شاخص معتبر دارند. بیشینه از تمام ماه‌های معتبر ۱۴۰۴ انتخاب می‌شود.</p>
+    <div class="scroll">
+      <table class="summary" aria-label="خلاصه تغییرات ساختاری صنایع">
+        <thead><tr><th scope="col">صنعت</th><th scope="col">ماه‌های مشترک<br>(تعداد)</th><th scope="col">میانگین تاریخی<br>(درصد)</th><th scope="col">میانگین ۱۴۰۴<br>(درصد)</th>
+          <th scope="col" id="sort-col" aria-sort="descending"><button class="sort" id="sort" type="button">اختلاف <span id="arrow">↓</span><br>(واحد درصد)</button></th>
+          <th scope="col">نسبت به تاریخی<br>(برابر)</th><th scope="col">بیشینهٔ ۱۴۰۴<br>(ماه و شاخص)</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </article>
+  <details><summary>منبع و روش محاسبه</summary>
+    <p>منبع، گزارش‌های ماهانه‌شدهٔ <bdi>final_irica.public.trade_clean</bdi> است. برای هر جهت تجارت، صنعت و دوره، اصلاحات علامت‌دار در هر رابطهٔ کالا، کشور و گمرک جمع می‌شوند. فقط خالص‌های مثبت وارد سهم‌ها می‌شوند. در مقایسهٔ سه‌ماهه، ابتدا کل هر سه ماه تجمیع می‌شود.</p>
+    <p>شاخص برابر با نصف مجموع قدر مطلق اختلاف سهم‌ها در اجتماع روابط دو دوره است. رابطهٔ غایب در یک دورهٔ معتبر سهم صفر دارد. دورهٔ ناقص یا بدون مجموع مثبت شاخص تعریف‌شده ندارد. ارزش دلاری و وزن خالص در راهنمای هر خانه، اصلاحات منفی را هم در بر می‌گیرند.</p>
+    <p>روش گزارش‌دهی گمرک در ۱۴۰۳ از ماهانه به تجمعی تغییر کرده است. اصلاحات این گزارش‌ها می‌توانند بر اندازهٔ تغییر مشاهده‌شده اثر بگذارند.</p>
+  </details>
+  <noscript>برای نمایش نمودار، جاوااسکریپت مرورگر را فعال کنید.</noscript>
+</main>
+<script src="../trade_network_tvd/vendor/highcharts-12.4.0.js"></script>
+<script src="../trade_network_tvd/vendor/heatmap-12.4.0.js"></script>
+<script src="../trade_network_tvd/vendor/accessibility-12.4.0.js"></script>
+<script src="data.js"></script>
+<script src="chart.js"></script>
+</body>
+</html>

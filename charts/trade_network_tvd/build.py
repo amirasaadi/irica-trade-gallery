@@ -99,16 +99,24 @@ def read_flow(conn, flow, valid):
 
 
 def period_stats(window, complete):
+    stats, projections = distribution_stats(window, complete, "usd", SIZES)
+    if "negative" in stats:
+        stats["negativeUSD"] = stats.pop("negative")
+    return stats, projections
+
+
+def distribution_stats(window, complete, value_column, sizes):
+    """Project positive period-net HS8 relationships, using the requested measure."""
     if not complete:
         return {"status": "incomplete"}, None
     # گروه‌بندی با اعداد ده‌دهی دقیق انجام می‌شود تا علامت خالص پس از اصلاحات حفظ شود.
-    full = window.groupby(KEYS, sort=False, observed=True).usd.sum()
+    full = window.groupby(KEYS, sort=False, observed=True)[value_column].sum()
     negative = full[full < 0]
     positive = full[full > 0]
     net, positive_total, negative_total = map(lambda s: sum(s, ZERO), (full, positive, negative))
     stats = dict(status="valid" if positive_total else "empty", net=float(net),
                  positive=float(positive_total), negativeCount=len(negative),
-                 negativeUSD=float(negative_total), active=[[0] * len(PROJECTIONS) for _ in SIZES])
+                 negative=float(negative_total), active=[[0] * len(PROJECTIONS) for _ in sizes])
     if not positive_total:
         return stats, None
 
@@ -116,7 +124,7 @@ def period_stats(window, complete):
     hs = shares.index.get_level_values("hs")
     independent = {k: shares.groupby(level=k, sort=False).sum() for k in ("country", "customs")}
     projections = []
-    for index, size in enumerate(SIZES):
+    for index, size in enumerate(sizes):
         prefix = hs if size == 8 else hs.str[:size]
         keys = {"hs": prefix, "country": shares.index.get_level_values("country"),
                 "customs": shares.index.get_level_values("customs")}
