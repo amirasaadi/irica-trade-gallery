@@ -167,7 +167,7 @@ function chartOptions(groups,topCount){
         xAxis:{categories:SECTIONS.map(section=>section.short),labels:{style:{fontFamily:'Tahoma, Arial',fontSize:'10px',color:'#506079'},rotation:-25},
             title:{text:'قسمت HS',style:{color:'#506079'}},lineColor:'#afbed0'},
         zAxis:{type:'category',categories:groups.map(group=>group.label),min:0,max:groups.length-1,
-            title:{text:null},labels:{enabled:false},lineColor:'#afbed0'},
+            title:{text:'سال / جریان',position3d:'flap',style:{color:'#506079'}},labels:{enabled:false},lineColor:'#afbed0'},
         yAxis:{min:0,title:{text:'میلیون دلار',style:{color:'#506079'}},labels:{formatter:function(){return Highcharts.numberFormat(this.value,0,'.',',');},style:{color:'#506079'}},gridLineColor:'#e4e9f0'},
         legend:{enabled:false},
         tooltip:{useHTML:true,shared:false,formatter:function(){
