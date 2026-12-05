@@ -121,48 +121,6 @@ function renderLegend(topCount){
     const rows=[{name:'سایر',color:'#aab6c6'},...Array.from({length:topCount},(_,i)=>({name:'کد برتر '+(i+1).toLocaleString('fa-IR'),color:COLORS[i%COLORS.length]}))];
     document.getElementById('legend').innerHTML=rows.map(item=>'<span><i class="swatch" style="background:'+item.color+'"></i>'+esc(item.name)+'</span>').join('');
 }
-function renderDepthLabels(chartInstance,groups){
-    if(chartInstance.depthLabelsGroup)chartInstance.depthLabelsGroup.destroy();
-    const options=chartInstance.options.chart.options3d;
-    const alpha=options.alpha*Math.PI/180,beta=-options.beta*Math.PI/180;
-    const origin={x:chartInstance.plotLeft+chartInstance.plotWidth/2,y:chartInstance.plotTop+chartInstance.plotHeight/2,z:options.depth/2};
-    const viewDistance=options.depth*(options.viewDistance||25),scale=chartInstance.scale3d||1;
-    const project=(z)=>{
-        const x=chartInstance.plotLeft+chartInstance.plotWidth-origin.x;
-        const y=chartInstance.plotTop+chartInstance.plotHeight-origin.y;
-        const dz=z-origin.z;
-        const cosA=Math.cos(alpha),sinA=Math.sin(alpha),cosB=Math.cos(beta),sinB=Math.sin(beta);
-        const rotatedX=cosB*x-sinB*dz;
-        const rotatedY=-sinA*sinB*x+cosA*y-cosB*sinA*dz;
-        const rotatedZ=cosA*sinB*x+sinA*y+cosA*cosB*dz;
-        const factor=viewDistance/(rotatedZ+origin.z+viewDistance);
-        return{x:rotatedX*factor*scale+origin.x,y:rotatedY*factor*scale+origin.y};
-    };
-    const columnDepth=20,groupPadding=5;
-    const projected=groups.map(group=>project(group.stack*(columnDepth+groupPadding)+columnDepth/2));
-    const items=groups.map((group,index)=>({group,point:projected[index]})).sort((a,b)=>a.point.y-b.point.y);
-    const step=19,total=(items.length-1)*step;
-    const center=(items[0].point.y+items[items.length-1].point.y)/2;
-    const topLimit=Math.max(22,chartInstance.plotTop+12);
-    const bottomLimit=Math.min(chartInstance.chartHeight-18,chartInstance.plotTop+chartInstance.plotHeight-8);
-    const top=Math.max(topLimit,Math.min(bottomLimit-total,center-total/2));
-    const labelRight=chartInstance.chartWidth-10,labelWidth=110,labelLeft=labelRight-labelWidth;
-    const renderer=chartInstance.renderer;
-    const group=renderer.g('depth-row-labels').attr({zIndex:8}).add();
-    group.element.style.pointerEvents='none';
-    items.forEach((item,index)=>{
-        const y=top+index*step;
-        const anchor=item.point;
-        renderer.path(['M',anchor.x,anchor.y,'L',labelLeft-4,y])
-            .attr({stroke:'#94a3b8','stroke-width':1,zIndex:1}).add(group);
-        renderer.rect(labelLeft,y-10,labelWidth,18,3)
-            .attr({fill:'rgba(255,255,255,0.94)',stroke:'#dbe3ee','stroke-width':0.7,zIndex:2}).add(group);
-        const year=Number(item.group.year).toLocaleString('fa-IR',{useGrouping:false});
-        renderer.text(year+' '+tradeLabel[item.group.type],labelRight-6,y+3)
-            .attr({align:'right',zIndex:3}).css({fontFamily:'Tahoma,Arial,sans-serif',fontSize:'11px',fontWeight:'700',color:'#344866'}).add(group);
-    });
-    chartInstance.depthLabelsGroup=group;
-}
 function enableChartRotation(){
     const container=chart.container;
     let drag=null;
@@ -193,16 +151,17 @@ function enableChartRotation(){
     };
 }
 function chartOptions(groups,topCount){
-    const depth=groups.length*25+50;
+    const depth=groups.length*55+50;
     return {
-        chart:{type:'column',backgroundColor:'transparent',animation:false,spacingRight:130,style:{fontFamily:'Tahoma, Arial, sans-serif'},
-            events:{render:function(){renderDepthLabels(this,groups);}},
+        chart:{type:'column',backgroundColor:'transparent',animation:false,style:{fontFamily:'Tahoma, Arial, sans-serif'},
             options3d:{enabled:true,alpha:17,beta:22,depth:depth,viewDistance:25,frame:{bottom:{size:1,color:'#dbe3ee',visible:'auto'},back:{size:1,color:'#f7f9fc',visible:'auto'},left:{size:1,color:'#f7f9fc',visible:'auto'},right:{size:1,color:'#f7f9fc',visible:'auto'}}}},
         title:{text:null},credits:{enabled:false},
         xAxis:{categories:SECTIONS.map(section=>section.short),labels:{style:{fontFamily:'Tahoma, Arial',fontSize:'10px',color:'#506079'},rotation:-25},
             title:{text:'قسمت HS',style:{color:'#506079'}},lineColor:'#afbed0'},
-        zAxis:{type:'category',categories:groups.map(group=>group.label),min:0,max:groups.length-1,
-            title:{text:null},labels:{enabled:false},lineColor:'#afbed0'},
+        zAxis:{type:'category',categories:groups.map(group=>group.label),min:0,max:groups.length-1,tickPositions:groups.map((group,index)=>index),
+            title:{text:null},labels:{enabled:true,step:1,position3d:'ortho',rotation:0,reserveSpace:true,padding:2,
+                formatter:function(){const group=groups[this.pos];return group?Number(group.year).toLocaleString('fa-IR',{useGrouping:false})+' '+tradeLabel[group.type]:'';},
+                style:{fontFamily:'Tahoma, Arial',fontSize:'9px',color:'#344866'}},lineColor:'#afbed0'},
         yAxis:{min:0,title:{text:'میلیون دلار',style:{color:'#506079'}},labels:{formatter:function(){return Highcharts.numberFormat(this.value,0,'.',',');},style:{color:'#506079'}},gridLineColor:'#e4e9f0'},
         legend:{enabled:false},
         tooltip:{useHTML:true,shared:false,formatter:function(){
@@ -210,7 +169,7 @@ function chartOptions(groups,topCount){
             const identity=item.kind==='others'?'سایر کدهای تعرفه':'کد HS <b dir="ltr">'+esc(item.code)+'</b>'+(item.description?'<br>'+esc(item.description):'');
             return '<div style="direction:rtl;text-align:right;font-family:Tahoma,Arial;line-height:1.9;min-width:210px"><b>'+esc(item.trade)+' · '+item.year+'</b><br>قسمت '+esc(item.short)+' — '+esc(item.section)+'<br>'+identity+'<br>ارزش این بخش: <b dir="ltr">$'+fmt(item.usd)+'</b><br>مجموع قسمت: <b dir="ltr">$'+fmt(item.sectionTotal)+'</b><br>'+fmt(item.usd/1e6,2)+' میلیون دلار</div>';
         }},
-        plotOptions:{column:{stacking:'normal',grouping:false,depth:20,groupZPadding:5,groupPadding:0.08,pointPadding:0.02,borderWidth:0,animation:false},series:{animation:false,states:{inactive:{opacity:1},hover:{brightness:0.06}}}},
+        plotOptions:{column:{stacking:'normal',grouping:false,depth:20,groupZPadding:35,groupPadding:0.08,pointPadding:0.02,borderWidth:0,animation:false},series:{animation:false,states:{inactive:{opacity:1},hover:{brightness:0.06}}}},
         series:buildSeries(groups,topCount)
     };
 }
@@ -228,7 +187,6 @@ function draw(){
     if(rotationCleanup){rotationCleanup();rotationCleanup=null;}
     if(chart) chart.destroy();
     chart=Highcharts.chart('chart',chartOptions(groups,count));
-    renderDepthLabels(chart,groups);
     enableChartRotation();
 }
 function downloadCsv(){
