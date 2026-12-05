@@ -26,17 +26,15 @@ button:hover {background:#f1f6fd}
 .legend span {display:inline-flex;align-items:center;gap:6px}
 .swatch {display:inline-block;width:15px;height:10px;border-radius:3px}
 .chart-layout {display:flex;align-items:stretch;gap:10px;margin-top:5px;direction:rtl}
-.depth-labels {flex:0 0 118px;align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:12px 8px;border-left:1px solid #e5eaf2;color:#43556f;font-size:12px;text-align:right}
-.depth-labels-title {font-size:11px;color:#7a8aa0;margin-bottom:2px}
+.depth-labels {flex:0 0 118px;align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:12px 8px;border-left:1px solid #e5eaf2;color:#43556f;font-size:11px;text-align:right}
 .depth-year {white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
-.depth-flow {font-size:10px;font-weight:400;color:#73839a;margin-right:3px}
 #chart {height:750px;min-width:0;flex:1;margin-top:0;direction:ltr}
 #chart .highcharts-container {cursor:grab}
 #chart .highcharts-container:active {cursor:grabbing}
 #error {display:none;color:#b42318;background:#fff2f0;padding:12px 14px;margin-top:12px;border-radius:8px;line-height:1.7}
 .note {margin:12px 0 0}
 @media(max-width:850px){main{padding:14px}h1{font-size:19px}#chart{height:650px}}
-@media(max-width:490px){main{padding:10px}.panel{padding:12px}.chart-layout{gap:4px}.depth-labels{flex-basis:86px;padding:8px 4px;font-size:11px;gap:10px}#chart{height:580px}select,button{min-width:130px}}
+@media(max-width:490px){main{padding:10px}.panel{padding:12px}.chart-layout{gap:4px}.depth-labels{flex-basis:94px;padding:8px 4px;font-size:10px;gap:10px}#chart{height:580px}select,button{min-width:130px}}
 </style>
 </head>
 <body>
@@ -125,9 +123,8 @@ function renderLegend(topCount){
     const rows=[{name:'سایر',color:'#aab6c6'},...Array.from({length:topCount},(_,i)=>({name:'کد برتر '+(i+1).toLocaleString('fa-IR'),color:COLORS[i%COLORS.length]}))];
     document.getElementById('legend').innerHTML=rows.map(item=>'<span><i class="swatch" style="background:'+item.color+'"></i>'+esc(item.name)+'</span>').join('');
 }
-function renderDepthLabels(){
-    const years=YEARS.map(year=>'<div class="depth-year">'+Number(year).toLocaleString('fa-IR')+(directionEl.value==='both'?'<span class="depth-flow">واردات · صادرات</span>':'<span class="depth-flow">'+tradeLabel[directionEl.value]+'</span>')+'</div>').join('');
-    document.getElementById('depth-labels').innerHTML='<div class="depth-labels-title">سال / جریان</div>'+years;
+function renderDepthLabels(groups){
+    document.getElementById('depth-labels').innerHTML=groups.map(group=>'<div class="depth-year">'+Number(group.year).toLocaleString('fa-IR')+' '+tradeLabel[group.type]+'</div>').join('');
 }
 function enableChartRotation(){
     const container=chart.container;
@@ -167,7 +164,7 @@ function chartOptions(groups,topCount){
         xAxis:{categories:SECTIONS.map(section=>section.short),labels:{style:{fontFamily:'Tahoma, Arial',fontSize:'10px',color:'#506079'},rotation:-25},
             title:{text:'قسمت HS',style:{color:'#506079'}},lineColor:'#afbed0'},
         zAxis:{type:'category',categories:groups.map(group=>group.label),min:0,max:groups.length-1,
-            title:{text:'سال / جریان',position3d:'flap',style:{color:'#506079'}},labels:{enabled:false},lineColor:'#afbed0'},
+            title:{text:null},labels:{enabled:false},lineColor:'#afbed0'},
         yAxis:{min:0,title:{text:'میلیون دلار',style:{color:'#506079'}},labels:{formatter:function(){return Highcharts.numberFormat(this.value,0,'.',',');},style:{color:'#506079'}},gridLineColor:'#e4e9f0'},
         legend:{enabled:false},
         tooltip:{useHTML:true,shared:false,formatter:function(){
@@ -190,7 +187,7 @@ function draw(){
     const count=Math.max(1,Math.min(20,Number(topCountEl.value)||2));
     const groups=makeGroups();
     renderLegend(count);
-    renderDepthLabels();
+    renderDepthLabels(groups);
     if(rotationCleanup){rotationCleanup();rotationCleanup=null;}
     if(chart) chart.destroy();
     chart=Highcharts.chart('chart',chartOptions(groups,count));
