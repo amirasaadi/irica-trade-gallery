@@ -23,3 +23,14 @@ GitHub Pages عمومی است؛ فایل‌های مخزن و سایت را ه�
 ```
 
 این دستور با تنظیمات `.env` در یک تراکنش فقط‌خواندنی از `final_irica.public.trade_clean` می‌خواند و `charts/trade_churn/data.js` را پس از تکمیل محاسبه جایگزین می‌کند. ماه‌های مشترک سال‌ها و کامل‌بودن فصل‌ها از پوشش هر جهت تجارت به دست می‌آید. نسخهٔ محلی Highcharts 12.4.0 همراه این نمودار است.
+
+## Trade Network TVD
+
+[نمودار تغییر ساختار شبکهٔ تجارت](charts/trade_network_tvd/index.html) شش شاخص TVD را برای واردات و صادرات در چهار روش مقایسه نشان می‌دهد. نمودارها و آمار همراه پروژه‌اند و صفحه از روی دیسک باز می‌شود. برای ساخت دوباره از ریشهٔ پروژه، با محیط پایتون شامل `pandas`، `psycopg2` و `python-dotenv` اجرا کنید.
+
+```sh
+.venv/bin/python -B charts/trade_network_tvd/build.py
+.venv/bin/python -B -m unittest discover -s charts/trade_network_tvd
+```
+
+ساخت در یک تراکنش فقط‌خواندنی از تنظیمات `.env` استفاده می‌کند و پس از تطبیق SQL، فایل `charts/trade_network_tvd/data.js` را جایگزین می‌کند. گزارش شواهد و روش در [گزارش تحلیل](charts/trade_network_tvd/REPORT.md) آمده است.

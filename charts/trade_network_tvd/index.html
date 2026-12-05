@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trade Network TVD | تغییر ساختار شبکهٔ تجارت</title>
+  <style>
+    :root {
+      color: #172f36;
+      background: #f0f5f4;
+      font: 15px/1.8 Tahoma, "Segoe UI", sans-serif;
+      --muted: #465e65;
+      --line: #d3e0de;
+      --accent: #006963;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 1280px; margin: auto; padding: 21px clamp(12px, 3vw, 40px) 48px; }
+    header { padding-bottom: 16px; }
+    a { color: var(--accent); }
+    h1 { margin: 10px 0 0; font: 700 clamp(25px, 5vw, 44px)/1.35 system-ui, sans-serif; }
+    h2 { margin: 0; font-size: 19px; }
+    p { margin: 4px 0 12px; }
+    .muted, header p { color: var(--muted); }
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px 20px;
+      padding: 13px clamp(12px, 2vw, 22px) 17px;
+      background: #e2eeeb;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+    label { display: grid; gap: 4px; font-size: 13px; font-weight: bold; }
+    select {
+      width: 100%; min-width: 0; min-height: 40px; padding: 4px 9px;
+      font: 14px Tahoma, sans-serif; color: inherit; background: #fff;
+      border: 1px solid #91aba7; border-radius: 6px;
+    }
+    :focus-visible { outline: 3px solid #176a95; outline-offset: 3px; }
+    #coverage { margin: 8px 0 14px; font-size: 13px; }
+    #error { color: #963020; }
+    article, details {
+      background: white; border: 1px solid var(--line); border-radius: 12px;
+      padding: 16px clamp(10px, 2vw, 23px); margin-bottom: 14px;
+    }
+    .heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 22px; }
+    .heading label { min-width: min(230px, 100%); }
+    .plot { direction: ltr; height: 360px; }
+    #history { height: 315px; }
+    #heatmap { height: 320px; }
+    .tip { direction: rtl; text-align: right; line-height: 1.65; }
+    .tip table { font-size: 12px; margin: 2px 0 4px; text-align: right; }
+    .tip td, .tip th { padding: 2px 4px; }
+    .scroll { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; font-size: 13px; white-space: nowrap; }
+    th, td { padding: 7px 10px; text-align: right; border-bottom: 1px solid var(--line); }
+    thead th { background: #e8f1ef; }
+    td, .tip { font-variant-numeric: tabular-nums; }
+    .summary .latest { background: #e1f3ef; font-weight: bold; }
+    summary { cursor: pointer; font-weight: bold; }
+    details[open] summary { margin-bottom: 8px; }
+    @media (max-width: 740px) {
+      .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .plot { height: 320px; }
+      #history, #heatmap { height: 290px; }
+      .heading label { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <a href="../../index.html">بازگشت به گالری نمودارها</a>
+    <h1><bdi lang="en">Trade Network TVD</bdi></h1>
+    <p>تغییر ترکیب اقتصادی شبکهٔ تجارت ایران در سال‌های ۱۴۰۰ تا ۱۴۰۴</p>
+  </header>
+  <section class="filters" aria-label="فیلترهای همهٔ نمودارها">
+    <label>جهت تجارت<select id="flow"><option value="import">واردات</option><option value="export">صادرات</option></select></label>
+    <label>صنعت<select id="industry"><option value="all">همهٔ صنایع</option></select></label>
+    <label>سطح تعرفه<select id="hs" dir="ltr"><option>HS2</option><option>HS4</option><option>HS6</option><option selected>HS8</option></select></label>
+    <label>روش مقایسه<select id="mode">
+      <option value="mom">ماه‌به‌ماه</option>
+      <option value="yoy" selected>ماه مشابه سال قبل</option>
+      <option value="rolling">سه‌ماههٔ متحرک</option>
+      <option value="annual">سالانه با ماه‌های مشترک</option>
+    </select></label>
+  </section>
+  <p id="coverage" class="muted" aria-live="polite"></p>
+  <p id="error" role="alert" hidden></p>
+
+  <article>
+    <h2>شدت تغییر ساختار تجارت</h2>
+    <p class="muted" id="trend-note">برای انتخاب خطوط از راهنمای نمودار استفاده کنید. برای بزرگ‌نمایی، بازه‌ای را روی محور زمان بکشید.</p>
+    <div class="plot" id="trend"></div>
+  </article>
+  <article id="history-card">
+    <div class="heading">
+      <h2>مقایسهٔ ماه‌های مشابه با دامنهٔ تاریخی</h2>
+      <label id="history-control">شاخص مقایسهٔ تاریخی و نقشهٔ حرارتی<select id="metric"></select></label>
+    </div>
+    <p class="muted" id="history-note">نوار رنگی کمینه و بیشینهٔ هر ماه در سال‌های ۱۴۰۰ تا ۱۴۰۳ را نشان می‌دهد.</p>
+    <div class="plot" id="history"></div>
+  </article>
+  <article>
+    <div class="heading" id="heat-heading"><h2>نقشهٔ حرارتی تغییر ساختار</h2></div>
+    <p class="muted" id="heat-note"></p>
+    <div class="plot" id="heatmap"></div>
+  </article>
+  <article>
+    <h2>خلاصهٔ مقایسهٔ سال‌ها</h2>
+    <p class="muted" id="summary-note"></p>
+    <div class="scroll" tabindex="0" role="region" aria-label="جدول مقایسهٔ میانگین شاخص‌ها">
+      <table class="summary"><thead id="summary-head"></thead><tbody id="summary-body"></tbody></table>
+    </div>
+  </article>
+  <details>
+    <summary>روش محاسبه و پوشش داده‌ها</summary>
+    <p>فاصلهٔ تغییرات کل (TVD) نصف مجموع قدرمطلق اختلاف سهم روابط دو دوره، ضرب در صد است. صفر یعنی سهم‌ها ثابت مانده‌اند و صد یعنی روابط دارای ارزش مثبت در دو دوره هیچ هم‌پوشانی اقتصادی ندارند. شش شاخص، نماهای مختلفی از یک توزیع اقتصادی‌اند و با هم جمع نمی‌شوند.</p>
+    <p>منبع <bdi dir="ltr">final_irica.public.trade_clean</bdi> از قبل جریان ماهانه است. پس از فیلتر صنعت، ارزش دلاری هر ترکیب کد هشت‌رقمی، کشور و گمرک در کل بازه، با احتساب اصلاحات، جمع می‌شود. ارزش منفی خالص برای ساخت توزیع صفر می‌شود. سپس سهم‌ها به سطح تعرفه و شاخص انتخابی تجمیع می‌شوند.</p>
+    <p>ارزش کل خالص در راهنمای نقاط شامل اصلاحات منفی است. ارزش مثبت مبنای سهم‌ها و شمار روابط فعال در سطح همان شاخص گزارش می‌شود. دورهٔ فاقد پوشش کامل یا ارزش مثبت، مقدار TVD تعریف‌شده ندارد. پوشش ماه‌ها بر اساس گزارش هر جهت تجارت سنجیده می‌شود.</p>
+    <p>در ۱۳۹۹ تا ۱۴۰۲، گزارش‌ها ماهانه بودند. جریان ماهانهٔ ۱۴۰۳ و ۱۴۰۴ از گزارش‌های تجمعی و اصلاحات آن‌ها استخراج شده است. این تغییر در شیوهٔ گزارش‌دهی می‌تواند بر مقایسه اثر بگذارد.</p>
+    <p id="validation" class="muted"></p>
+  </details>
+  <details>
+    <summary>روابط منفی خالص در بازه‌های مقایسه</summary>
+    <p class="muted">شمار و مجموع دلاری روابط منفی خالص در سطح هشت‌رقمی، پیش از صفر کردن. در بازه‌های هم‌پوشان، یک اصلاح ممکن است در چند ردیف دیده شود.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="جدول اصلاحات منفی">
+      <table>
+        <thead><tr><th scope="col">دورهٔ مبنا</th><th scope="col">شمار</th><th scope="col">ارزش منفی (دلار)</th><th scope="col">دورهٔ بررسی</th><th scope="col">شمار</th><th scope="col">ارزش منفی (دلار)</th></tr></thead>
+        <tbody id="adjustments"></tbody>
+      </table>
+    </div>
+  </details>
+  <noscript>برای نمایش نمودارهای تعاملی، جاوااسکریپت مرورگر را فعال کنید.</noscript>
+</main>
+<script src="data.js"></script>
+<script src="vendor/highcharts-12.4.0.js"></script>
+<script src="vendor/highcharts-more-12.4.0.js"></script>
+<script src="vendor/heatmap-12.4.0.js"></script>
+<script src="vendor/accessibility-12.4.0.js"></script>
+<script src="chart.js"></script>
+</body>
+</html>
