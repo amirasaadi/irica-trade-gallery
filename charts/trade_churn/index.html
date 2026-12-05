@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trade Churn | گردش روابط تجاری ایران</title>
+  <style>
+    :root { font: 15px/1.8 Tahoma, "Segoe UI", sans-serif; color: #172e3b; background: #f5f7f7; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 1160px; padding: 22px clamp(14px, 3vw, 40px) 48px; margin: auto; }
+    a { color: #33606d; }
+    h1 { font: 650 clamp(32px, 6vw, 55px)/1.15 system-ui, sans-serif; margin: 12px 0 0; letter-spacing: -.04em; }
+    h2 { font-size: 19px; margin: 0; }
+    p { margin: 6px 0 14px; }
+    header p { color: #49606a; }
+    .filters { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px 18px; padding: 18px 22px; background: #e7eff0; border-radius: 10px; }
+    label { display: grid; gap: 4px; font-size: 13px; font-weight: bold; }
+    select { width: 100%; min-width: 0; font: inherit; font-weight: normal; color: inherit; background: white; border: 1px solid #99afb2; border-radius: 5px; padding: 6px; min-height: 36px; }
+    :focus-visible { outline: 3px solid #346fa2; outline-offset: 2px; }
+    .coverage { color: #49606a; margin: 10px 0 18px; font-size: 13px; }
+    article { background: white; border: 1px solid #d5dfe0; border-radius: 10px; padding: 18px clamp(8px,2vw,24px); margin-bottom: 12px; }
+    .heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; }
+    .gain { color: #137657; }
+    .loss { color: #b4423e; }
+    .plot { direction: ltr; height: 300px; }
+    #rates { height: 205px; }
+    #finding { color: #234f67; margin: 4px 0 8px; }
+    details { margin: 12px 0; border-top: 1px solid #cbd6d9; padding: 10px 2px 0; }
+    summary { cursor: pointer; font-weight: bold; }
+    .scroll { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; white-space: nowrap; margin: 10px 0; font-size: 13px; }
+    th, td { padding: 5px 9px; text-align: right; border-bottom: 1px solid #dce5e6; }
+    th { background: #e7eff0; }
+    .tip { direction: rtl; text-align: right; min-width: 180px; line-height: 1.65; }
+    .tip div { display: flex; gap: 12px; justify-content: space-between; }
+    #error { color: #9c372c; }
+    @media (max-width: 650px) {
+      .filters { grid-template-columns: repeat(2,minmax(0,1fr)); padding: 12px; gap: 8px; }
+      article { padding-top: 12px; }
+      .plot { height: 265px; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <a href="../../index.html">بازگشت به گالری نمودارها</a>
+    <h1><bdi lang="en">Trade Churn</bdi></h1>
+    <p>گردش روابط تجاری ایران در سال‌های ۱۴۰۰ تا ۱۴۰۴</p>
+  </header>
+  <section class="filters" aria-label="تنظیمات تحلیل">
+    <label>جهت تجارت<select id="flow"><option value="export">صادرات</option><option value="import">واردات</option></select></label>
+    <label>تعریف رابطه<select id="level"><option value="product">کالا</option><option value="country">کالا × کشور</option><option value="customs">کالا × گمرک</option><option value="full" selected>کالا × کشور × گمرک</option></select></label>
+    <label>سطح تعرفه<select id="hs" dir="ltr"><option>HS2</option><option>HS4</option><option>HS6</option><option selected>HS8</option></select></label>
+    <label>صنعت<select id="industry"><option value="all">همهٔ صنایع</option></select></label>
+    <label>دورهٔ زمانی<select id="frequency"><option value="annual">سالانه (ماه‌های مشترک)</option><option value="quarter">فصلی</option><option value="month">ماهانه</option></select></label>
+    <label>نمایش ستون‌ها<select id="unit"><option value="count">تعداد روابط</option><option value="percent">درصد از اجتماع دو دوره</option></select></label>
+  </section>
+  <p class="coverage" id="coverage"></p>
+  <p id="error" role="alert"></p>
+  <article>
+    <div class="heading"><h2>ورود و خروج روابط تجاری</h2><div class="legend"><span class="gain">▲ روابط جدید</span><span class="loss">▼ روابط حذف‌شده</span></div></div>
+    <div class="plot" id="columns" aria-label="نمودار ستونی روابط جدید و حذف‌شده"></div>
+  </article>
+  <article>
+    <h2>نرخ گردش روابط <bdi lang="en">(Churn Rate)</bdi></h2>
+    <p id="finding" aria-live="polite"></p>
+    <div class="plot" id="rates" aria-label="نمودار خطی نرخ گردش از صفر تا صد درصد"></div>
+  </article>
+  <details><summary>جدول مقایسهٔ دوره‌ها</summary><div class="scroll"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div></details>
+  <details><summary>روش محاسبه و کیفیت داده‌ها</summary>
+    <p>منبع، جدول <bdi>final_irica.public.trade_clean</bdi> است. برای هر جهت تجارت، ابتدا صنعت و طول کد تعرفه انتخاب می‌شود. سپس ارزش دلاری همهٔ ردیف‌های هر رابطه در دوره، با احتساب اصلاحات منفی، جمع می‌شود. رابطه با جمع مثبت فعال است. در حالت «همهٔ صنایع»، هر رابطه در کل تجارت همان جهت یک بار شمرده می‌شود.</p>
+    <p>رابطهٔ «جدید» فقط در دورهٔ بررسی و رابطهٔ «حذف‌شده» فقط در دورهٔ مبنا فعال است. رابطهٔ پایدار در هر دو فعال است. حذف در یک مقایسه می‌تواند موقت باشد. خالص تغییر، تعداد جدید منهای حذف‌شده است. نرخ گردش یا فاصلهٔ جاکارد، مجموع تعداد جدید و حذف‌شده تقسیم بر تعداد روابط متمایز در اجتماع دو دوره، ضرب در صد است. برای اجتماع تهی، درصد تعریف نمی‌شود.</p>
+    <p>در ۱۳۹۹ تا ۱۴۰۲ منبع ماهانه است. در ۱۴۰۳ و ۱۴۰۴ جدول تمیزشده شامل تفاضل گزارش‌های تجمعی و اصلاحات بازگشتی است. تفاوت شیوهٔ گزارش‌دهی می‌تواند بخشی از تغییر مشاهده‌شده را توضیح دهد. پوشش ماه بر اساس وجود گزارش همان جهت تجارت سنجیده شده است.</p>
+    <p id="quality"></p><p id="labels"></p><p id="nameChanges"></p><p id="codes"></p>
+  </details>
+  <noscript>برای نمایش نمودارهای تعاملی، جاوااسکریپت مرورگر را فعال کنید.</noscript>
+</main>
+<script src="data.js"></script>
+<script src="vendor/highcharts-12.4.0.js"></script>
+<script src="chart.js"></script>
+</body>
+</html>
