@@ -31,6 +31,8 @@ button:hover {background:#f1f6fd}
 .depth-year {white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
 .depth-flow {font-size:10px;font-weight:400;color:#73839a;margin-right:3px}
 #chart {height:750px;min-width:0;flex:1;margin-top:0;direction:ltr}
+#chart .highcharts-container {cursor:grab}
+#chart .highcharts-container:active {cursor:grabbing}
 #error {display:none;color:#b42318;background:#fff2f0;padding:12px 14px;margin-top:12px;border-radius:8px;line-height:1.7}
 .note {margin:12px 0 0}
 @media(max-width:850px){main{padding:14px}h1{font-size:19px}#chart{height:650px}}
@@ -77,6 +79,7 @@ const esc=(value)=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;'
 const fmt=(value,digits=0)=>Number(value).toLocaleString('en-US',{maximumFractionDigits:digits,minimumFractionDigits:digits});
 const tradeLabel={import:'واردات',export:'صادرات'};
 let chart=null;
+let rotationCleanup=null;
 function makeGroups(){
     const modes=directionEl.value==='both'?['import','export']:[directionEl.value];
     const groups=[];
@@ -126,6 +129,35 @@ function renderDepthLabels(){
     const years=YEARS.map(year=>'<div class="depth-year">'+Number(year).toLocaleString('fa-IR')+(directionEl.value==='both'?'<span class="depth-flow">واردات · صادرات</span>':'<span class="depth-flow">'+tradeLabel[directionEl.value]+'</span>')+'</div>').join('');
     document.getElementById('depth-labels').innerHTML='<div class="depth-labels-title">سال / جریان</div>'+years;
 }
+function enableChartRotation(){
+    const container=chart.container;
+    let drag=null;
+    const start=event=>{
+        if(event.button!==undefined&&event.button!==0)return;
+        drag={x:event.clientX,y:event.clientY,alpha:chart.options.chart.options3d.alpha,beta:chart.options.chart.options3d.beta};
+        container.style.cursor='grabbing';
+    };
+    const move=event=>{
+        if(!drag)return;
+        const sensitivity=4;
+        const options=chart.options.chart.options3d;
+        options.beta=(drag.beta+(event.clientX-drag.x)/sensitivity+360)%360;
+        options.alpha=Math.max(-90,Math.min(90,drag.alpha+(event.clientY-drag.y)/sensitivity));
+        chart.redraw(false);
+        event.preventDefault();
+    };
+    const end=()=>{drag=null;container.style.cursor='grab';};
+    container.addEventListener('pointerdown',start);
+    window.addEventListener('pointermove',move,{passive:false});
+    window.addEventListener('pointerup',end);
+    window.addEventListener('pointercancel',end);
+    rotationCleanup=()=>{
+        container.removeEventListener('pointerdown',start);
+        window.removeEventListener('pointermove',move);
+        window.removeEventListener('pointerup',end);
+        window.removeEventListener('pointercancel',end);
+    };
+}
 function chartOptions(groups,topCount){
     const depth=groups.length*25+50;
     return {
@@ -159,8 +191,10 @@ function draw(){
     const groups=makeGroups();
     renderLegend(count);
     renderDepthLabels();
+    if(rotationCleanup){rotationCleanup();rotationCleanup=null;}
     if(chart) chart.destroy();
     chart=Highcharts.chart('chart',chartOptions(groups,count));
+    enableChartRotation();
 }
 function downloadCsv(){
     const count=Math.max(1,Math.min(20,Number(topCountEl.value)||2));
