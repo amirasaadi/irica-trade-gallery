@@ -122,14 +122,24 @@ function renderLegend(topCount){
     document.getElementById('legend').innerHTML=rows.map(item=>'<span><i class="swatch" style="background:'+item.color+'"></i>'+esc(item.name)+'</span>').join('');
 }
 function renderDepthLabels(chartInstance,groups){
-    if(typeof Highcharts.perspective!=='function')return;
     if(chartInstance.depthLabelsGroup)chartInstance.depthLabelsGroup.destroy();
+    const options=chartInstance.options.chart.options3d;
+    const alpha=options.alpha*Math.PI/180,beta=-options.beta*Math.PI/180;
+    const origin={x:chartInstance.plotLeft+chartInstance.plotWidth/2,y:chartInstance.plotTop+chartInstance.plotHeight/2,z:options.depth/2};
+    const viewDistance=options.depth*(options.viewDistance||25),scale=chartInstance.scale3d||1;
+    const project=(z)=>{
+        const x=chartInstance.plotLeft+chartInstance.plotWidth-origin.x;
+        const y=chartInstance.plotTop+chartInstance.plotHeight-origin.y;
+        const dz=z-origin.z;
+        const cosA=Math.cos(alpha),sinA=Math.sin(alpha),cosB=Math.cos(beta),sinB=Math.sin(beta);
+        const rotatedX=cosB*x-sinB*dz;
+        const rotatedY=-sinA*sinB*x+cosA*y-cosB*sinA*dz;
+        const rotatedZ=cosA*sinB*x+sinA*y+cosA*cosB*dz;
+        const factor=viewDistance/(rotatedZ+origin.z+viewDistance);
+        return{x:rotatedX*factor*scale+origin.x,y:rotatedY*factor*scale+origin.y};
+    };
     const columnDepth=20,groupPadding=5;
-    const projected=Highcharts.perspective(groups.map(group=>({
-        x:chartInstance.plotLeft+chartInstance.plotWidth,
-        y:chartInstance.plotTop+chartInstance.plotHeight,
-        z:group.stack*(columnDepth+groupPadding)+columnDepth/2
-    })),chartInstance,false);
+    const projected=groups.map(group=>project(group.stack*(columnDepth+groupPadding)+columnDepth/2));
     const items=groups.map((group,index)=>({group,point:projected[index]})).sort((a,b)=>a.point.y-b.point.y);
     const step=19,total=(items.length-1)*step;
     const center=(items[0].point.y+items[items.length-1].point.y)/2;
@@ -218,6 +228,7 @@ function draw(){
     if(rotationCleanup){rotationCleanup();rotationCleanup=null;}
     if(chart) chart.destroy();
     chart=Highcharts.chart('chart',chartOptions(groups,count));
+    renderDepthLabels(chart,groups);
     enableChartRotation();
 }
 function downloadCsv(){
