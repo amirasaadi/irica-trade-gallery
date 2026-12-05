@@ -162,7 +162,7 @@ function chartOptions(groups,topCount){
     const depth=groups.length*25+50;
     return {
         chart:{type:'column',backgroundColor:'transparent',animation:false,style:{fontFamily:'Tahoma, Arial, sans-serif'},
-            options3d:{enabled:true,alpha:17,beta:22,depth:depth,viewDistance:25,frame:{bottom:{size:1,color:'#dbe3ee'},back:{size:1,color:'#f7f9fc'},side:{size:1,color:'#f7f9fc'}}}},
+            options3d:{enabled:true,alpha:17,beta:22,depth:depth,viewDistance:25,frame:{bottom:{size:1,color:'#dbe3ee',visible:'auto'},back:{size:1,color:'#f7f9fc',visible:'auto'},left:{size:1,color:'#f7f9fc',visible:'auto'},right:{size:1,color:'#f7f9fc',visible:'auto'}}}},
         title:{text:null},credits:{enabled:false},
         xAxis:{categories:SECTIONS.map(section=>section.short),labels:{style:{fontFamily:'Tahoma, Arial',fontSize:'10px',color:'#506079'},rotation:-25},
             title:{text:'قسمت HS',style:{color:'#506079'}},lineColor:'#afbed0'},
