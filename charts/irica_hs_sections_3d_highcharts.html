@@ -141,7 +141,7 @@ function enableChartRotation(){
         if(!drag)return;
         const sensitivity=4;
         const options=chart.options.chart.options3d;
-        options.beta=(drag.beta+(event.clientX-drag.x)/sensitivity+360)%360;
+        options.beta=(drag.beta+(drag.x-event.clientX)/sensitivity+360)%360;
         options.alpha=Math.max(-90,Math.min(90,drag.alpha+(event.clientY-drag.y)/sensitivity));
         chart.redraw(false);
         event.preventDefault();
